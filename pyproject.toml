@@ -1,0 +1,34 @@
+[project]
+name = "rotagen"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "sikai zhang", email = "matthew.szhang91@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "jinja2>=3.1.6",
+    "pandas>=3.0.0",
+    "seaborn>=0.13.2",
+]
+
+[project.scripts]
+rotagen = "rotagen:main"
+
+[build-system]
+requires = ["uv_build>=0.10.0,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.2.0",
+    "ruff>=0.15.1",
+    "ty>=0.0.16",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ty.environment]
+python = ".venv"
