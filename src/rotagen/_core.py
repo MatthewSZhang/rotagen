@@ -103,7 +103,7 @@ class Task:
         return df_rota
 
     @staticmethod
-    def _skip_date(df_rota, date):
+    def _skip_date(df_rota, date, task=None, leader=None):
         # Find the row corresponding to the date
         idx = df_rota.index[df_rota["日期"] == date].tolist()[0]
 
@@ -112,8 +112,8 @@ class Task:
         leaders_to_shift = df_rota[idx:-1]["带领人"].tolist()
 
         # Set current row to None
-        df_rota.loc[idx, "任务"] = "休息"
-        df_rota.loc[idx, "带领人"] = "无"
+        df_rota.loc[idx, "任务"] = task if task else "休息"
+        df_rota.loc[idx, "带领人"] = leader if leader else "无"
 
         # Assign shifted values
         df_rota.loc[idx + 1 :, "任务"] = tasks_to_shift
@@ -139,5 +139,7 @@ class Rota:
         if self.skips is not None:
             for skip in self.skips:
                 date = datetime.strptime(skip["date"], "%Y-%m-%d")
-                df_rota = Task._skip_date(df_rota, date)
+                task = skip.get("task")
+                leader = skip.get("leader")
+                df_rota = Task._skip_date(df_rota, date, task=task, leader=leader)
         return df_rota
