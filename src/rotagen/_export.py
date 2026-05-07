@@ -1,5 +1,6 @@
 import urllib.request
 import zipfile
+import pandas as pd
 from pathlib import Path
 from matplotlib import font_manager
 import seaborn as sns
@@ -33,6 +34,8 @@ def _use_font_from_url(url, font_file, font_size):
 def export(
     rota,
     filename,
+    start_date=None,
+    end_date=None,
     font_url=None,
     font_file=None,
     font_size=8,
@@ -49,6 +52,11 @@ def export(
             font_size,
         )
     df = rota.gen()
+    if start_date:
+        df = df[df["日期"] >= pd.to_datetime(start_date)]
+    if end_date:
+        df = df[df["日期"] <= pd.to_datetime(end_date)]
+
     df["日期"] = df["日期"].dt.strftime("%m-%d")
 
     fig, ax = plt.subplots(figsize=(8, 4))
