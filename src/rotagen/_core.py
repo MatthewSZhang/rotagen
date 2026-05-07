@@ -126,9 +126,26 @@ class Task:
 
 
 class Rota:
-    def __init__(self, tasks: list[Task], skips: list[dict] | None = None):
+    def __init__(self, tasks: list[Task], skips: list[dict] | None = None, weekday: int | None = None):
         self.tasks = tasks
         self.skips = skips
+        self.weekday = weekday
+    
+    @staticmethod
+    def _fill_weekday(df, weekday):
+        min_date = df["日期"].min()
+        max_date = df["日期"].max()
+        all_dates = pd.date_range(min_date, max_date)
+        target_dates = [d for d in all_dates if d.weekday() == weekday]
+        missing_dates = [d for d in target_dates if d not in set(df["日期"])]
+        
+        if missing_dates:
+            missing_df = pd.DataFrame({"日期": missing_dates})
+            missing_df["任务"] = "TBC"
+            missing_df["带领人"] = "无"
+            df = pd.concat([df, missing_df], ignore_index=True)
+            df = df.sort_values("日期").reset_index(drop=True)
+        return df
 
     def gen(self):
         df_rota = pd.DataFrame()
@@ -136,6 +153,8 @@ class Rota:
             df_task = task.gen()
             df_rota = pd.concat([df_rota, df_task], ignore_index=True)
         df_rota.sort_values("日期", inplace=True, ignore_index=True)
+        if self.weekday is not None:
+            df_rota = self._fill_weekday(df_rota, self.weekday)
         if self.skips is not None:
             for skip in self.skips:
                 date = datetime.strptime(skip["date"], "%Y-%m-%d")
