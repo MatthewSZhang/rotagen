@@ -32,7 +32,7 @@ def _use_font_from_url(url, font_file, font_size):
 
 
 def export(
-    rota,
+    df_rota,
     filename,
     start_date=None,
     end_date=None,
@@ -51,20 +51,19 @@ def export(
             "MapleMono-NF-CN-ExtraLight.ttf",
             font_size,
         )
-    df = rota.gen()
     if start_date:
-        df = df[df["日期"] >= pd.to_datetime(start_date)]
+        df_rota = df_rota[df_rota["日期"] >= pd.to_datetime(start_date)]
     if end_date:
-        df = df[df["日期"] <= pd.to_datetime(end_date)]
+        df_rota = df_rota[df_rota["日期"] <= pd.to_datetime(end_date)]
 
-    df["日期"] = df["日期"].dt.strftime("%m-%d")
+    df_rota["日期"] = df_rota["日期"].dt.strftime("%m-%d")
 
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.axis("off")
 
     table = ax.table(
-        cellText=df.values,
-        colLabels=df.columns,
+        cellText=df_rota.values,
+        colLabels=df_rota.columns,
         loc="center",
         cellLoc="center",
         colWidths=col_widths,
