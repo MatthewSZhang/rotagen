@@ -80,9 +80,11 @@ class Rota:
             match rev["rule"]:
                 case "skip":
                     if target == "date":
-                        df_rota = Rota._skip_date(df_rota, date)
+                        task = rev.get("task")
+                        leader = rev.get("leader")
+                        df_rota = Rota._skip_date(df_rota, date, task, leader)
                     elif target == "leader":
-                        df_rota = Rota._skip_leader(df_rota, date, rev.get("leaders", []))
+                        df_rota = Rota._skip_leader(df_rota, date)
                 case "swap":
                     swap_with = rev.get("swap_with")
                     if target == "leader": 
@@ -136,7 +138,7 @@ class Rota:
         return df_rota
 
     @staticmethod
-    def _skip_leader(df_rota, date, leaders):
+    def _skip_leader(df_rota, date):
         # Find the row corresponding to the date
         idx = df_rota.index[df_rota["日期"] == date].tolist()[0]
 
